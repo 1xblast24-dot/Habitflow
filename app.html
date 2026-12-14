@@ -468,6 +468,27 @@ sync();
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="pwa.js" defer></script>
+<!-- Habit Flow unslop layer. Direction: calm, exact, daylight. One blue accent, graphite neutrals, glass only on chrome (dock, sheets, notices).
+     Unslop method by Damir Sokolovsky (CC BY 4.0). -->
+<style id="unslop">
+:root{--bg:#f8f9fa;--surf:#fff;--text:#202124;--mute:#5f6368;--line:#e3e5e8;--rest:#f1f3f4;--acc:#1a73e8;--acc2:#1a73e8;--accs:#1a73e8;--warn:#b06000;--bad:#d93025;--sh:0 1px 2px rgba(60,64,67,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141415;--surf:#1c1c1e;--text:#ededed;--mute:#9a9aa0;--line:#2c2c2f;--rest:#252528;--acc:#8ab4f8;--acc2:#8ab4f8;--warn:#fdd663;--bad:#f28b82;--sh:none}}
+:root[data-theme="dark"]{--bg:#141415;--surf:#1c1c1e;--text:#ededed;--mute:#9a9aa0;--line:#2c2c2f;--rest:#252528;--acc:#8ab4f8;--acc2:#8ab4f8;--warn:#fdd663;--bad:#f28b82;--sh:none}
+body{font-family:Roboto,"Google Sans",-apple-system,"Segoe UI",system-ui,sans-serif}
+h1,h2,.chk,.btn,.val,label,.wd button,.cd.t,.stat div,.ring b,.chip,.wk,.cd.t span,.ios-top b,.ios-top button:last-child,.nt .ap,.dy small,.dy b,.goal .gr span,.goal .t,.badge,.rh .t,.wg small,.ag .h,.ag .rl,.xg-t,.xg-new,.xg-dl,.xg-h1,.xg-bd,.xg-dy,.xg-dc,.pn,.fp-page .fp-tile .v{font-weight:500!important}
+h1{font-size:28px;font-weight:400!important;letter-spacing:0}
+h2,label,.gl,.xg-hd b,.xg-dl,.xg-h2,.fp-page .fp-sh{text-transform:none!important;letter-spacing:0!important}
+h2{font-size:14px;color:var(--mute)}
+.card,.stat{background:var(--surf);border:1px solid var(--line);box-shadow:none;border-radius:16px}
+.stat.hero,.cd.sel,.nt .ap,.av{background:var(--accs)!important;color:#fff}
+.bar i,.bars i{background:var(--acc)}
+.xg-ic{background:var(--c)}
+.btn{border-radius:12px}
+.sheet{background:rgba(32,33,36,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sheet>div{background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.08)}
+.nt{background:color-mix(in srgb,var(--surf) 70%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+*{animation-iteration-count:1!important}
+</style>
 </head><body><div id="scr"><main id="app"></main></div><div id="over"></div>
 <script>
 const SCR=document.getElementById('scr');
@@ -1919,6 +1940,210 @@ function init(){
 }
 if(!init())document.addEventListener('DOMContentLoaded',init);
 var _rg=render;render=function(){_rg();try{sync()}catch(e){}};
+})();
+</script>
+<!-- Habit Flow real-glass dock. Phones only (under 900px). The old #dock stays in the file, hidden, so shortcuts and the desktop sidebar keep working.
+     Needs the page globals TABS, V, SCR and render(). -->
+<style id="rdock-css">
+#rdock,#rlens-gl{display:none}
+@media (max-width:899.98px){
+nav#dock,.dockfade{display:none!important}
+#rdock{--rglass:rgba(255,255,255,.72);--rline:rgba(0,0,0,.07);position:fixed;z-index:5;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;padding:6px;border-radius:32px;background:var(--rglass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 0 0 .5px var(--rline),0 8px 24px rgba(0,0,0,.1);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform-origin:bottom;transition:transform .4s cubic-bezier(.3,.9,.3,1),opacity .3s}
+#rdock.rmin{transform:scale(.92)}
+#rdock.rkb{transform:translateY(150%);opacity:0;pointer-events:none}
+#rdock .rv{position:relative;overflow:hidden;border-radius:26px}
+#rdock.rsl .rv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px);mask-image:linear-gradient(90deg,transparent,#000 18px)}
+#rdock.rsr .rv{-webkit-mask-image:linear-gradient(270deg,transparent,#000 18px);mask-image:linear-gradient(270deg,transparent,#000 18px)}
+#rdock.rsl.rsr .rv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+#rdock .rt{position:relative;display:flex;width:calc(100% * var(--n,6) / var(--v,4));transform:translateX(calc(var(--o,0) * -100% / var(--n,6)));transition:transform .4s cubic-bezier(.3,.9,.3,1)}
+#rdock.rsliding .rt{transition:none}
+#rdock .rpill{position:absolute;top:0;bottom:0;left:0;width:calc(100%/var(--n,6));border-radius:26px;background:color-mix(in srgb,var(--acc) 14%,transparent);pointer-events:none;transition:transform .4s cubic-bezier(.3,.9,.3,1),scale .25s}
+#rdock.rdrag .rpill{scale:1.1 1.06;transition:transform .12s ease-out,scale .25s}
+#rdock.rdrag.rreal .rpill{visibility:hidden}
+#rdock button{all:unset;box-sizing:border-box;position:relative;flex:0 0 calc(100%/var(--n,6));min-width:0;height:50px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);font-size:11px;font-weight:600;line-height:14px;cursor:pointer;-webkit-user-drag:none;transition:color .2s}
+#rdock button[aria-current="page"],#rdock.rdrag button.runder{color:var(--acc)}
+#rdock button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px;border-radius:26px}
+#rdock button svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rlens-gl{position:fixed;z-index:6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#rdock,#rdock *{transition:none!important}}
+}
+@media (max-width:899.98px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) #rdock{--rglass:rgba(28,28,34,.68);--rline:rgba(255,255,255,.1)}}
+@media (max-width:899.98px){:root[data-theme="dark"] #rdock{--rglass:rgba(28,28,34,.68);--rline:rgba(255,255,255,.1)}}
+</style>
+<script id="rdock-js">
+(function(){
+if(window.__rdock||typeof TABS==='undefined'||typeof V==='undefined'||typeof SCR==='undefined')return;
+window.__rdock=1;
+var N=TABS.length,PAD=24,calm=matchMedia('(prefers-reduced-motion: reduce)');
+var nav=document.createElement('nav');nav.id='rdock';nav.setAttribute('aria-label','Main');nav.style.setProperty('--n',N);nav.style.setProperty('--v',Math.min(4,N));
+var rv=document.createElement('div');rv.className='rv';var rt=document.createElement('div');rt.className='rt';rv.appendChild(rt);nav.appendChild(rv);
+var pill=document.createElement('i');pill.className='rpill';rt.appendChild(pill);
+var btns=TABS.map(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',t[2]);b.innerHTML=t[1];if(b.firstElementChild)b.firstElementChild.setAttribute('aria-hidden','true');b.appendChild(document.createTextNode(t[2]));rt.appendChild(b);return b});
+document.body.appendChild(nav);
+var V4=Math.min(4,N),maxOff=N-V4,off=0,sx=0,so=0,lastX=0,edgeT=0,hold,mode=null;
+var cur=function(){return TABS.findIndex(function(t){return t[0]===V.tab})};
+var last=Math.max(0,cur()),from=null,held=false,settling=false,timer,x=0,px=0,grow=0,running=false,ops=null,opsT=0;
+var tw=function(){return rv.offsetWidth/V4};
+var slot=function(cx){var r=rv.getBoundingClientRect();return Math.min(N-1,Math.max(0,Math.round(off)+Math.floor((cx-r.left)/r.width*V4)))};
+var mid=function(j){var r=rv.getBoundingClientRect();return r.left+(j-off+.5)*r.width/V4};
+function edges(){nav.classList.toggle('rsl',off>.05);nav.classList.toggle('rsr',off<maxOff-.05)}
+function setOff(o){off=Math.max(0,Math.min(maxOff,o));nav.style.setProperty('--o',off);edges()}
+function show(i){if(i<Math.round(off))setOff(i);else if(i>Math.round(off)+V4-1)setOff(i-V4+1)}
+function go(i){var id=TABS[i][0];if(id!==V.tab){V.tab=id;SCR.scrollTop=0;render()}}
+function rest(){clearTimeout(hold);from=null;held=false;mode=null;settling=false;clearTimeout(timer);nav.classList.remove('rdrag','rsliding');btns.forEach(function(b){b.classList.remove('runder')});pill.style.transform='translateX('+Math.max(0,cur())*100+'%)'}
+function glide(xa,xb){if(!rok||calm.matches||!nav.offsetWidth)return;clearTimeout(timer);x=xa;grow=0;px=xb;nav.classList.add('rdrag');run();timer=setTimeout(rest,450)}
+function sync(){
+  var i=cur();
+  btns.forEach(function(b,j){j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  if(i<0)return;
+  var xa=mid(last);show(i);
+  if(!nav.classList.contains('rdrag'))pill.style.transform='translateX('+i*100+'%)';
+  if(i!==last){nav.classList.remove('rmin');if(!held&&!settling)glide(xa,mid(i));last=i}
+}
+/* ---- touch: swipe slides the dock, press and hold shows the glass lens, release picks the tab ---- */
+function follow(cx){var r=rv.getBoundingClientRect(),w=pill.offsetWidth,i=slot(cx);pill.style.transform='translateX('+Math.min(Math.max((cx-r.left)*rv.offsetWidth/r.width+off*w-w/2,0),w*(N-1))+'px)';btns.forEach(function(b,j){b.classList.toggle('runder',i===j)})}
+nav.addEventListener('pointerdown',function(e){
+  if(e.button)return;clearTimeout(timer);clearTimeout(hold);settling=false;
+  from=sx=lastX=e.clientX;so=off;held=true;mode='p';
+  try{nav.setPointerCapture(e.pointerId)}catch(_){}
+  hold=setTimeout(function(){if(mode!=='p')return;mode='lens';nav.classList.add('rdrag');follow(lastX);px=x=lastX;grow=0;run()},170);
+});
+nav.addEventListener('pointermove',function(e){
+  if(from===null)return;
+  lastX=px=e.clientX;
+  if(mode==='p'){
+    if(Math.abs(e.clientX-sx)<8)return;
+    clearTimeout(hold);
+    if(maxOff>0){mode='slide';nav.classList.add('rsliding')}else{mode='lens';nav.classList.add('rdrag');px=x=lastX;grow=0;run()}
+  }
+  if(mode==='slide'){off=Math.max(0,Math.min(maxOff,so-(e.clientX-sx)/tw()));nav.style.setProperty('--o',off);edges();return}
+  if(mode==='lens'){
+    follow(e.clientX);
+    var r=rv.getBoundingClientRect(),n=performance.now();
+    if(n-edgeT>380){
+      if(e.clientX<r.left+22&&off>.5){setOff(Math.round(off)-1);edgeT=n}
+      else if(e.clientX>r.right-22&&off<maxOff-.5){setOff(Math.round(off)+1);edgeT=n}
+    }
+  }
+});
+nav.addEventListener('pointerup',function(e){
+  if(from===null)return;clearTimeout(hold);
+  var m=mode,i=slot(e.clientX);from=null;held=false;mode=null;
+  if(m==='slide'){nav.classList.remove('rsliding');setOff(Math.round(off));return}
+  if(m==='lens'&&rok&&!calm.matches){settling=true;px=mid(i);clearTimeout(timer);timer=setTimeout(rest,450)}else rest();
+  go(i);
+});
+nav.addEventListener('pointercancel',function(){if(from!==null){nav.classList.remove('rsliding');setOff(Math.round(off));rest()}});
+nav.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();if(e.detail===0){var i=btns.indexOf(e.target.closest&&e.target.closest('button'));if(i>=0)go(i)}},true);
+nav.addEventListener('contextmenu',function(e){e.preventDefault()});
+nav.addEventListener('focusin',function(e){nav.classList.remove('rmin');var i=btns.indexOf(e.target);if(i>=0)show(i)});
+rv.addEventListener('scroll',function(){rv.scrollLeft=0});
+/* ---- shrink while scrolling down (only for a real finger/wheel/key scroll), hide while typing ---- */
+var ui=0,ly=SCR.scrollTop;
+['touchstart','touchmove','wheel','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(e){if(e.target.closest&&e.target.closest('#rdock'))return;ui=performance.now()},{passive:true,capture:true})});
+SCR.addEventListener('scroll',function(){var y=SCR.scrollTop;if(Math.abs(y-ly)<8)return;if(performance.now()-ui<2500)nav.classList.toggle('rmin',y>ly&&y>40);ly=y},{passive:true});
+var typing=function(t){return t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable||(t.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/.test(t.type)))};
+document.addEventListener('focusin',function(e){if(typing(e.target))nav.classList.add('rkb')});
+document.addEventListener('focusout',function(){setTimeout(function(){if(!typing(document.activeElement))nav.classList.remove('rkb')},60)});
+/* ---- the real glass lens: dock + page drawn into a texture, then bent by a WebGL shader ---- */
+var cv=document.createElement('canvas');cv.id='rlens-gl';
+var gl=cv.getContext('webgl'),rok=false,uS,uD,uB;
+if(gl){
+  var fs='precision highp float;uniform sampler2D tex;uniform vec2 size;uniform float dpr;uniform vec4 box;'+
+  'vec3 bg(vec2 p){return texture2D(tex,p/size).rgb;}'+
+  'float sdf(vec2 p,vec2 h){vec2 d=abs(p)-h+h.y;return length(max(d,0.))+min(max(d.x,d.y),0.)-h.y;}'+
+  'void main(){vec2 p=vec2(gl_FragCoord.x/dpr,size.y-gl_FragCoord.y/dpr),h=box.zw,l=p-box.xy;float d=sdf(l,h);'+
+  'if(d>=1.){gl_FragColor=vec4(0);return;}'+
+  'vec2 n=normalize(vec2(sdf(l+vec2(1,0),h)-sdf(l-vec2(1,0),h),sdf(l+vec2(0,1),h)-sdf(l-vec2(0,1),h))+1e-5);'+
+  'float e=clamp(1.+d/20.,0.,1.);vec2 off=-n*(1.-sqrt(1.-e*e*.98))*24.,base=box.xy+l*.82;'+
+  'vec3 g=vec3(bg(base+off*1.3).r,bg(base+off).g,bg(base+off*.7).b);'+
+  'float lit=abs(dot(n,normalize(vec2(-.5,-.85))));g+=pow(e,14.)*(.06+.6*pow(lit,4.));'+
+  'float a=clamp(.5-d,0.,1.);float inD=clamp(.5-sdf(p-size*.5,size*.5-24.),0.,1.);a*=max(inD,smoothstep(.35,.85,e));'+
+  'gl_FragColor=vec4(min(g,1.)*a,a);}';
+  var pr=gl.createProgram(),ok=true;
+  [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,fs]].forEach(function(s){var h=gl.createShader(s[0]);gl.shaderSource(h,s[1]);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))ok=false;gl.attachShader(pr,h)});
+  gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
+  if(ok&&gl.getProgramParameter(pr,gl.LINK_STATUS)){
+    gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k[0],k[1])});
+    uS=gl.getUniformLocation(pr,'size');uD=gl.getUniformLocation(pr,'dpr');uB=gl.getUniformLocation(pr,'box');
+    rok=true;document.body.appendChild(cv);nav.classList.add('rreal');
+    cv.addEventListener('webglcontextlost',function(){rok=false;nav.classList.remove('rreal');cv.remove()});
+  }
+}
+/* tab icons as canvas paths, taken from the app's own TABS */
+var ICONS=TABS.map(function(t){
+  var out=[],d=new DOMParser().parseFromString(t[1].replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml').documentElement;
+  d.querySelectorAll('*').forEach(function(e){
+    var k=e.tagName.toLowerCase(),n=function(a){return parseFloat(e.getAttribute(a))||0},p;
+    if(k==='path')p=new Path2D(e.getAttribute('d'));
+    else if(k==='circle'){p=new Path2D();p.arc(n('cx'),n('cy'),n('r'),0,Math.PI*2)}
+    else if(k==='rect'){p=new Path2D();p.roundRect?p.roundRect(n('x'),n('y'),n('width'),n('height'),n('rx')||n('ry')):p.rect(n('x'),n('y'),n('width'),n('height'))}
+    else if(k==='line'){p=new Path2D();p.moveTo(n('x1'),n('y1'));p.lineTo(n('x2'),n('y2'))}
+    if(p)out.push(p);
+  });
+  return out;
+});
+var tex=document.createElement('canvas'),g=tex.getContext('2d');
+/* what the lens sees of the page: boxes, borders and words that sit under the dock (sampled a few times a second) */
+function snap(L,T,W,H){
+  var out=[],all=SCR.querySelectorAll('*'),re=/\S+/g,rg=document.createRange();
+  var hit=function(b){return b.width>0&&b.height>0&&b.right>L&&b.left<L+W&&b.bottom>T&&b.top<T+H};
+  for(var k=0;k<all.length;k++){
+    var el=all[k];if(el.ownerSVGElement||el.tagName==='svg')continue;
+    var b=el.getBoundingClientRect();if(!hit(b))continue;
+    var s=getComputedStyle(el);if(s.visibility==='hidden'||+s.opacity===0)continue;
+    var bg=s.backgroundColor,bw=parseFloat(s.borderTopWidth)||0,clear=bg==='rgba(0, 0, 0, 0)'||bg==='transparent';
+    var rad=Math.min(s.borderTopLeftRadius.indexOf('%')>-1?b.width/2:parseFloat(s.borderTopLeftRadius)||0,b.width/2,b.height/2);
+    if(!clear||bw)out.push({x:b.left,y:b.top,w:b.width,h:b.height,r:rad,bg:clear?null:bg,bw:bw,bc:s.borderTopColor});
+    for(var c=el.firstChild;c;c=c.nextSibling){
+      if(c.nodeType!==3||!c.nodeValue.trim())continue;
+      var f=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily,m;re.lastIndex=0;
+      while((m=re.exec(c.nodeValue))){rg.setStart(c,m.index);rg.setEnd(c,m.index+m[0].length);var q=rg.getBoundingClientRect();if(hit(q))out.push({t:s.textTransform==='uppercase'?m[0].toUpperCase():m[0],x:q.left,y:q.top+q.height/2,f:f,c:s.color})}
+    }
+  }
+  return out;
+}
+function paint(L,T){
+  g.save();g.translate(-L,-T);
+  ops.forEach(function(o){
+    if(o.t!==undefined){g.font=o.f;g.fillStyle=o.c;g.textAlign='left';g.textBaseline='middle';g.fillText(o.t,o.x,o.y);return}
+    g.beginPath();g.roundRect?g.roundRect(o.x,o.y,o.w,o.h,o.r):g.rect(o.x,o.y,o.w,o.h);
+    if(o.bg){g.fillStyle=o.bg;g.fill()}
+    if(o.bw){g.strokeStyle=o.bc;g.lineWidth=o.bw;g.stroke()}
+  });
+  g.restore();
+}
+function frame(){
+  if(!rok||!nav.classList.contains('rdrag')||!nav.offsetWidth){running=false;cv.style.display='none';return}
+  var r=nav.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=r.width+PAD*2,H=r.height+PAD*2,cw=Math.round(W*d),ch=Math.round(H*d);
+  if(cv.width!==cw||cv.height!==ch){cv.width=tex.width=cw;cv.height=tex.height=ch;gl.viewport(0,0,cw,ch)}
+  cv.style.cssText='display:block;left:'+(r.left-PAD)+'px;top:'+(r.top-PAD)+'px;width:'+W+'px;height:'+H+'px';
+  var now=performance.now();if(!ops||now-opsT>200){ops=snap(r.left-PAD,r.top-PAD,W,H);opsT=now}
+  g.setTransform(d,0,0,d,0,0);
+  g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg')||'#fff';g.fillRect(0,0,W,H);
+  paint(r.left-PAD,r.top-PAD);
+  g.beginPath();g.arc(PAD+r.height/2,PAD+r.height/2,r.height/2,Math.PI/2,Math.PI*1.5);g.arc(PAD+r.width-r.height/2,PAD+r.height/2,r.height/2,-Math.PI/2,Math.PI/2);g.closePath();
+  g.fillStyle=getComputedStyle(nav).backgroundColor;g.fill();g.strokeStyle=getComputedStyle(nav).getPropertyValue('--rline');g.lineWidth=1;g.stroke();g.save();g.clip();
+  btns.forEach(function(a,i){
+    var b=a.getBoundingClientRect(),cx=b.left+b.width/2-r.left+PAD,top=b.top-r.top+PAD+4,k=b.height/50,col=getComputedStyle(a).color;
+    g.save();g.translate(cx-13*k,top);g.scale(26*k/24,26*k/24);g.strokeStyle=col;g.lineWidth=1.8;g.lineCap=g.lineJoin='round';ICONS[i].forEach(function(p){g.stroke(p)});g.restore();
+    g.fillStyle=col;g.font='600 '+11*k+'px -apple-system,system-ui,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(TABS[i][2],cx,top+28*k);
+  });g.restore();
+  var still=calm.matches;x+=(px-x)*(still?1:.35);grow+=(1-grow)*(still?1:.22);
+  var hh=(r.height-12)/2+16*grow,hw=(r.width-12)/(2*V4)*(1+.28*grow),cx2=Math.min(Math.max(x-r.left,hw-8),r.width-hw+8)+PAD;
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+  gl.uniform2f(uS,W,H);gl.uniform1f(uD,d);gl.uniform4f(uB,cx2,H/2,hw,hh);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  requestAnimationFrame(frame);
+}
+function run(){if(rok&&!running){running=true;ops=null;frame()}}
+/* ---- hook into the app ---- */
+var _r=render;render=function(){var o=_r.apply(this,arguments);try{sync()}catch(e){}return o};
+nav.classList.add('rsliding');pill.style.transition='none';sync();void pill.offsetWidth;pill.style.transition='';nav.classList.remove('rsliding');
 })();
 </script>
 </body></html>
