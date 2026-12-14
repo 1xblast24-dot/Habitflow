@@ -468,6 +468,27 @@ sync();
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="pwa.js" defer></script>
+<!-- Habit Flow unslop layer. Direction: calm, exact, daylight. One blue accent, graphite neutrals, glass only on chrome (dock, sheets, notices).
+     Unslop method by Damir Sokolovsky (CC BY 4.0). -->
+<style id="unslop">
+:root{--bg:#f8f9fa;--surf:#fff;--text:#202124;--mute:#5f6368;--line:#e3e5e8;--rest:#f1f3f4;--acc:#1a73e8;--acc2:#1a73e8;--accs:#1a73e8;--warn:#b06000;--bad:#d93025;--sh:0 1px 2px rgba(60,64,67,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141415;--surf:#1c1c1e;--text:#ededed;--mute:#9a9aa0;--line:#2c2c2f;--rest:#252528;--acc:#8ab4f8;--acc2:#8ab4f8;--warn:#fdd663;--bad:#f28b82;--sh:none}}
+:root[data-theme="dark"]{--bg:#141415;--surf:#1c1c1e;--text:#ededed;--mute:#9a9aa0;--line:#2c2c2f;--rest:#252528;--acc:#8ab4f8;--acc2:#8ab4f8;--warn:#fdd663;--bad:#f28b82;--sh:none}
+body{font-family:Roboto,"Google Sans",-apple-system,"Segoe UI",system-ui,sans-serif}
+h1,h2,.chk,.btn,.val,label,.wd button,.cd.t,.stat div,.ring b,.chip,.wk,.cd.t span,.ios-top b,.ios-top button:last-child,.nt .ap,.dy small,.dy b,.goal .gr span,.goal .t,.badge,.rh .t,.wg small,.ag .h,.ag .rl,.xg-t,.xg-new,.xg-dl,.xg-h1,.xg-bd,.xg-dy,.xg-dc,.pn,.fp-page .fp-tile .v{font-weight:500!important}
+h1{font-size:28px;font-weight:400!important;letter-spacing:0}
+h2,label,.gl,.xg-hd b,.xg-dl,.xg-h2,.fp-page .fp-sh{text-transform:none!important;letter-spacing:0!important}
+h2{font-size:14px;color:var(--mute)}
+.card,.stat{background:var(--surf);border:1px solid var(--line);box-shadow:none;border-radius:16px}
+.stat.hero,.cd.sel,.nt .ap,.av{background:var(--accs)!important;color:#fff}
+.bar i,.bars i{background:var(--acc)}
+.xg-ic{background:var(--c)}
+.btn{border-radius:12px}
+.sheet{background:rgba(32,33,36,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sheet>div{background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.08)}
+.nt{background:color-mix(in srgb,var(--surf) 70%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+*{animation-iteration-count:1!important}
+</style>
 </head><body><div id="scr"><main id="app"></main></div><div id="over"></div>
 <script>
 const SCR=document.getElementById('scr');
