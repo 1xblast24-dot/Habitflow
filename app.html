@@ -758,7 +758,7 @@ function vProfile(){
 
 function render(){
  const enter=V.last!==V.tab,ni=TABS.findIndex(x=>x[0]===V.tab),dir=enter&&V.li!=null?(ni>V.li?'dr':'dl'):'';V.li=ni;V.last=V.tab;if(enter&&V.tab==='today')V.ringPct=0;
- const y=SCR.scrollTop,f={today:vToday,plan:vPlan,habits:vHabits,focus:vFocus,insights:vInsights,calendar:vCalendar,profile:vProfile}[V.tab];
+ const y=SCR.scrollTop,f={today:vToday,plan:vPlan,habits:vHabits,focus:window.vFocus,insights:vInsights,calendar:vCalendar,profile:vProfile}[V.tab];
  document.getElementById('app').innerHTML=`<section class="${enter?'enter '+dir:''}">${f()}</section>`;V.fresh=null;
  document.querySelectorAll('[data-off]').forEach(e=>requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.strokeDashoffset=e.dataset.off)));
  const dk=document.getElementById('dock');dk.style.setProperty('--i',ni);if(enter){const ind=dk.querySelector('.ind');ind.classList.remove('move');void ind.offsetWidth;ind.classList.add('move')}
@@ -1955,7 +1955,7 @@ var _rg=render;render=function(){_rg();try{sync()}catch(e){}};
 #rdock,#rlens-gl{display:none}
 @media (max-width:899.98px){
 nav#dock,.dockfade{display:none!important}
-#rdock{--rglass:rgba(255,255,255,.72);--rline:rgba(0,0,0,.07);position:fixed;z-index:5;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;padding:6px;border-radius:32px;background:var(--rglass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 0 0 .5px var(--rline),0 8px 24px rgba(0,0,0,.1);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform-origin:bottom;transition:transform .4s cubic-bezier(.3,.9,.3,1),opacity .3s}
+#rdock{--rglass:rgba(255,255,255,.72);--rline:rgba(0,0,0,.07);position:fixed;z-index:5;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;display:block;padding:6px;border-radius:32px;background:var(--rglass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 0 0 .5px var(--rline),0 8px 24px rgba(0,0,0,.1);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform-origin:bottom;transition:transform .4s cubic-bezier(.3,.9,.3,1),opacity .3s}
 #rdock.rmin{transform:scale(.92)}
 #rdock.rkb{transform:translateY(150%);opacity:0;pointer-events:none}
 #rdock .rv{position:relative;overflow:hidden;border-radius:26px}
