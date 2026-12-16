@@ -1987,17 +1987,17 @@ var rv=document.createElement('div');rv.className='rv';var rt=document.createEle
 var pill=document.createElement('i');pill.className='rpill';rt.appendChild(pill);
 var btns=TABS.map(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',t[2]);b.innerHTML=t[1];if(b.firstElementChild)b.firstElementChild.setAttribute('aria-hidden','true');b.appendChild(document.createTextNode(t[2]));rt.appendChild(b);return b});
 document.body.appendChild(nav);
-var V4=Math.min(4,N),maxOff=N-V4,off=0,sx=0,so=0,lastX=0,edgeT=0,hold,mode=null;
+var V4=Math.min(4,N),maxOff=N-V4,off=0,sx=0,so=0,lastX=0,edgeT=0,hold,mode=null,raf2=0,liveI=-1;
 var cur=function(){return TABS.findIndex(function(t){return t[0]===V.tab})};
 var last=Math.max(0,cur()),from=null,held=false,settling=false,timer,x=0,px=0,grow=0,running=false,ops=null,opsT=0;
 var tw=function(){return rv.offsetWidth/V4};
-var slot=function(cx){var r=rv.getBoundingClientRect();return Math.min(N-1,Math.max(0,Math.round(off)+Math.floor((cx-r.left)/r.width*V4)))};
+var slot=function(cx){var r=rv.getBoundingClientRect();return Math.min(N-1,Math.max(0,Math.floor(off+(cx-r.left)/r.width*V4)))};
 var mid=function(j){var r=rv.getBoundingClientRect();return r.left+(j-off+.5)*r.width/V4};
 function edges(){nav.classList.toggle('rsl',off>.05);nav.classList.toggle('rsr',off<maxOff-.05)}
 function setOff(o){off=Math.max(0,Math.min(maxOff,o));nav.style.setProperty('--o',off);edges()}
 function show(i){if(i<Math.round(off))setOff(i);else if(i>Math.round(off)+V4-1)setOff(i-V4+1)}
 function go(i){var id=TABS[i][0];if(id!==V.tab){V.tab=id;SCR.scrollTop=0;render()}}
-function rest(){clearTimeout(hold);from=null;held=false;mode=null;settling=false;clearTimeout(timer);nav.classList.remove('rdrag','rsliding');btns.forEach(function(b){b.classList.remove('runder')});pill.style.transform='translateX('+Math.max(0,cur())*100+'%)'}
+function rest(){cancelAnimationFrame(raf2);liveI=-1;clearTimeout(hold);from=null;held=false;mode=null;settling=false;clearTimeout(timer);nav.classList.remove('rdrag','rsliding');btns.forEach(function(b){b.classList.remove('runder')});pill.style.transform='translateX('+Math.max(0,cur())*100+'%)'}
 function glide(xa,xb){if(!rok||calm.matches||!nav.offsetWidth)return;clearTimeout(timer);x=xa;grow=0;px=xb;nav.classList.add('rdrag');run();timer=setTimeout(rest,450)}
 function sync(){
   var i=cur();
@@ -2009,36 +2009,29 @@ function sync(){
 }
 /* ---- touch: swipe slides the dock, press and hold shows the glass lens, release picks the tab ---- */
 function follow(cx){var r=rv.getBoundingClientRect(),w=pill.offsetWidth,i=slot(cx);pill.style.transform='translateX('+Math.min(Math.max((cx-r.left)*rv.offsetWidth/r.width+off*w-w/2,0),w*(N-1))+'px)';btns.forEach(function(b,j){b.classList.toggle('runder',i===j)})}
+function edgeLoop(){
+  raf2=0;if(mode!=='lens')return;
+  if(maxOff>0){var r=rv.getBoundingClientRect(),z=44,v=0;
+    if(lastX<r.left+z)v=-(r.left+z-lastX)/z;else if(lastX>r.right-z)v=(lastX-(r.right-z))/z;
+    if(v){off=Math.max(0,Math.min(maxOff,off+v*.09));nav.style.setProperty('--o',off);edges();follow(lastX);live(lastX)}}
+  raf2=requestAnimationFrame(edgeLoop);
+}
+function live(cx){var i=slot(cx);if(i!==liveI){liveI=i;go(i)}}
 nav.addEventListener('pointerdown',function(e){
-  if(e.button)return;clearTimeout(timer);clearTimeout(hold);settling=false;
-  from=sx=lastX=e.clientX;so=off;held=true;mode='p';
+  if(e.button)return;clearTimeout(timer);settling=false;
+  from=sx=lastX=px=x=e.clientX;held=true;mode='lens';grow=0;
   try{nav.setPointerCapture(e.pointerId)}catch(_){}
-  hold=setTimeout(function(){if(mode!=='p')return;mode='lens';nav.classList.add('rdrag');follow(lastX);px=x=lastX;grow=0;run()},170);
+  nav.classList.add('rdrag','rsliding');follow(lastX);run();live(lastX);
+  cancelAnimationFrame(raf2);raf2=requestAnimationFrame(edgeLoop);
 });
-nav.addEventListener('pointermove',function(e){
-  if(from===null)return;
-  lastX=px=e.clientX;
-  if(mode==='p'){
-    if(Math.abs(e.clientX-sx)<8)return;
-    clearTimeout(hold);
-    if(maxOff>0){mode='slide';nav.classList.add('rsliding')}else{mode='lens';nav.classList.add('rdrag');px=x=lastX;grow=0;run()}
-  }
-  if(mode==='slide'){off=Math.max(0,Math.min(maxOff,so-(e.clientX-sx)/tw()));nav.style.setProperty('--o',off);edges();return}
-  if(mode==='lens'){
-    follow(e.clientX);
-    var r=rv.getBoundingClientRect(),n=performance.now();
-    if(n-edgeT>380){
-      if(e.clientX<r.left+22&&off>.5){setOff(Math.round(off)-1);edgeT=n}
-      else if(e.clientX>r.right-22&&off<maxOff-.5){setOff(Math.round(off)+1);edgeT=n}
-    }
-  }
-});
+nav.addEventListener('pointermove',function(e){if(from===null)return;lastX=px=e.clientX;follow(e.clientX);live(e.clientX)});
 nav.addEventListener('pointerup',function(e){
-  if(from===null)return;clearTimeout(hold);
-  var m=mode,i=slot(e.clientX);from=null;held=false;mode=null;
-  if(m==='slide'){nav.classList.remove('rsliding');setOff(Math.round(off));return}
-  if(m==='lens'&&rok&&!calm.matches){settling=true;px=mid(i);clearTimeout(timer);timer=setTimeout(rest,450)}else rest();
+  if(from===null)return;
+  cancelAnimationFrame(raf2);
+  var i=slot(e.clientX);from=null;held=false;mode=null;
+  nav.classList.remove('rsliding');setOff(Math.round(off));
   go(i);
+  if(rok&&!calm.matches){settling=true;px=mid(i);clearTimeout(timer);timer=setTimeout(rest,380)}else rest();
 });
 nav.addEventListener('pointercancel',function(){if(from!==null){nav.classList.remove('rsliding');setOff(Math.round(off));rest()}});
 nav.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();if(e.detail===0){var i=btns.indexOf(e.target.closest&&e.target.closest('button'));if(i>=0)go(i)}},true);
