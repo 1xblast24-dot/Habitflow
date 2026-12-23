@@ -413,5 +413,28 @@ addEventListener('hashchange',()=>{if(!busy)entry(false)});
 entry(true);
 })();
 </script>
+<style id="clean-login">
+.card{background:rgba(16,20,30,.82);border-radius:28px}
+#name,#email,#pass{padding-left:46px;background-repeat:no-repeat;background-position:15px center;background-size:19px}
+#name{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%239aa0b4%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%275%27/%3E%3Cpath%20d%3D%27M20%2021a8%208%200%200%200-16%200%27/%3E%3C/svg%3E")}#email{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%239aa0b4%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20width%3D%2720%27%20height%3D%2716%27%20x%3D%272%27%20y%3D%274%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27m22%207-8.97%205.7a1.94%201.94%200%200%201-2.06%200L2%207%27/%3E%3C/svg%3E")}#pass{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%239aa0b4%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20width%3D%2718%27%20height%3D%2711%27%20x%3D%273%27%20y%3D%2711%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M7%2011V7a5%205%200%200%201%2010%200v4%27/%3E%3C/svg%3E")}
+.head h1{letter-spacing:-.03em}
+form button[type=submit]{background:#0a84ff!important;border-radius:16px;box-shadow:0 12px 28px -12px rgba(10,132,255,.8)!important}
+.pitch{display:none}
+@media (min-width:1000px){
+main{grid-template-columns:minmax(0,460px) 440px;justify-content:center;gap:80px}
+.pitch{display:block}
+.pitch h2{font-size:52px;line-height:1.05;letter-spacing:-.04em;margin:0 0 16px}
+.pitch p{color:var(--mute);font-size:18px;margin:0}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){
+var m=document.querySelector('main');if(!m)return;
+var p=document.createElement('section');p.className='pitch';p.innerHTML='<h2>Small actions.<br>Every day.</h2><p>Plan your habits, do the next one and keep your streak alive, even on hard days.</p>';
+m.insertBefore(p,m.firstChild);
+if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){gsap.from('.pitch > *',{y:28,opacity:0,duration:.9,stagger:.12,ease:'power3.out'});gsap.from('.card .head > *',{y:12,opacity:0,duration:.6,stagger:.08,delay:.15,ease:'power3.out'})}
+})();
+</script>
 </body>
             </html>
