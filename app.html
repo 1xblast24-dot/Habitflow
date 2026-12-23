@@ -2333,20 +2333,22 @@ html body .chk.COMPLETED{background:#34c759;border-color:#34c759}
 @media (min-width:900px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#000;--surf:#1c1c1e;--side:#1c1c1e;--text:#fff;--mute:#98989f;--rest:#2c2c2e;--line:#38383a;--acc:#0a84ff}}
 @media (min-width:900px){:root:root[data-theme="dark"]{--bg:#000;--surf:#1c1c1e;--side:#1c1c1e;--text:#fff;--mute:#98989f;--rest:#2c2c2e;--line:#38383a;--acc:#0a84ff}}
 </style>
-<style id="gp-css">
+<style id="clean2">
 #gp{display:none}
 @media (min-width:900px){
+html body{background:url(wallpaper.jpg) center/cover fixed!important}
+html body::before{display:none}
+html body #scr{left:292px;top:12px;right:12px;bottom:12px;padding:0;border-radius:22px;background:var(--bg)!important;box-shadow:0 20px 50px -20px rgba(0,0,0,.45);transition:left .35s cubic-bezier(.32,.72,0,1)}
+html body.mx-col #scr{left:12px;padding:0}
+html body .dock{left:12px;top:12px;bottom:12px;width:268px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:color-mix(in srgb,var(--surf) 68%,transparent)!important;backdrop-filter:blur(30px) saturate(170%)!important;-webkit-backdrop-filter:blur(30px) saturate(170%)!important}
 html.glass-on #gp{display:block;position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
-html.glass-on body{background:transparent!important}
-html.glass-on body::before{display:none}
-html.glass-on body #scr{background:transparent!important}
-html.glass-on body .dock{left:12px;top:12px;bottom:12px;border:0;border-radius:22px;background:transparent!important;box-shadow:0 18px 50px -18px rgba(0,0,0,.35)}
-html.glass-on body .card,html.glass-on body .stat,html.glass-on body .calcard,html.glass-on body .hero:not(.stat){background:transparent!important;border-radius:22px;box-shadow:0 14px 34px -18px rgba(0,0,0,.3)}
-html body .btn,html body .pill,html body .mx-search,html body .mx-hl,html body .dock .dtrack button{border-radius:14px!important}
-html body .sheet>div{border-radius:26px}
-html.glass-on body.mx-col .dock{transform:translateX(-290px)!important}
-html.glass-on body .mx-tg{left:226px;top:28px}
-html.glass-on body.mx-col .mx-tg{left:16px}
+html.glass-on body .dock{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0;box-shadow:0 18px 50px -18px rgba(0,0,0,.45)}
+html body.mx-col .dock{transform:translateX(-300px)}
+html body .mx-tg{left:232px;top:28px}
+html body.mx-col .mx-tg{left:22px;top:22px}
+html body.mx-col main{padding-top:56px}
+html body .sheet>div{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;backdrop-filter:blur(30px) saturate(170%)!important;-webkit-backdrop-filter:blur(30px) saturate(170%)!important;border-radius:24px}
+html body .card,html body .stat,html body .calcard,html body .hero:not(.stat){border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px -6px rgba(0,0,0,.08)}
 }
 </style>
 <script>
@@ -2355,18 +2357,15 @@ var cv=document.createElement('canvas');cv.id='gp';cv.setAttribute('aria-hidden'
 var gl=cv.getContext('webgl');if(!gl)return;
 var vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 var fs=['precision highp float;uniform vec2 res;uniform float dpr,dark;uniform vec4 box[16];uniform int n;',
-'vec3 blob(vec3 c,vec2 p,vec2 o,float r,vec3 k){return mix(c,k,1.-smoothstep(r-1.5,r+1.5,length(p-o*res/dpr)));}',
-'vec3 bg(vec2 p){float m=min(res.x,res.y)/dpr;vec3 c=mix(vec3(.93,.94,.97),vec3(.04,.04,.07),dark);',
-'c=blob(c,p,vec2(.13,.12),m*.24,vec3(0.,.48,1.));c=blob(c,p,vec2(.86,.2),m*.2,vec3(1.,.58,0.));',
-'c=blob(c,p,vec2(.72,.9),m*.3,vec3(.69,.32,.87));c=blob(c,p,vec2(.06,.88),m*.19,vec3(.2,.78,.35));',
-'c=blob(c,p,vec2(.47,.42),m*.13,vec3(1.,.23,.42));return c;}',
+'uniform sampler2D photo;uniform vec2 pic;',
+'vec3 bg(vec2 p){vec2 v=res/dpr;float k=max(v.x/pic.x,v.y/pic.y);return texture2D(photo,(p-v*.5)/(pic*k)+.5).rgb;}',
 'float sdf(vec2 p,vec2 h){vec2 d=abs(p)-h+22.;return length(max(d,0.))+min(max(d.x,d.y),0.)-22.;}',
 'vec3 glass(vec2 p,vec4 b,vec3 col){vec2 h=b.zw,l=p-b.xy;float d=sdf(l,h);if(d>=1.)return col;',
 'vec2 nr=normalize(vec2(sdf(l+vec2(1,0),h)-sdf(l-vec2(1,0),h),sdf(l+vec2(0,1),h)-sdf(l-vec2(0,1),h))+1e-5);',
 'float e=clamp(1.+d/24.,0.,1.);vec2 off=-nr*(1.-sqrt(1.-e*e*.98))*34.;vec2 q=b.xy+l*.97;',
 'vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785;vec2 s=vec2(cos(a),sin(a))*(mod(float(i),2.)<1.?14.:28.)*(1.-e*.8);',
 'g+=vec3(bg(q+off*1.18+s).r,bg(q+off+s).g,bg(q+off*.82+s).b);}g/=8.;',
-'g=mix(g,mix(vec3(1.),vec3(.1,.1,.12),dark),.66*(1.-e*.7));',
+'g=mix(g,mix(vec3(1.),vec3(.1,.1,.12),dark),.55*(1.-e*.7));',
 'float lit=abs(dot(nr,normalize(vec2(-.5,-.85))));g+=pow(e,16.)*(.08+.6*pow(lit,4.));',
 'return mix(col,g,clamp(.5-d,0.,1.));}',
 'void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/dpr;vec3 c=bg(p);',
@@ -2377,11 +2376,12 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 var a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
 var u=function(k){return gl.getUniformLocation(pr,k)},last='';
-document.body.appendChild(cv);document.documentElement.classList.add('glass-on');
+document.body.appendChild(cv);
+var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=1920;c.height=1200;c.getContext('2d').drawImage(img,0,0,1920,1200);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)});gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.uniform2f(u('pic'),1920,1200);document.documentElement.classList.add('glass-on');frame()};img.src='wallpaper.jpg';
 cv.addEventListener('webglcontextlost',function(){document.documentElement.classList.remove('glass-on')});
 function frame(){requestAnimationFrame(frame);if(innerWidth<900)return;
 var dpr=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr),boxes=[];
-var els=document.querySelectorAll('.dock,#app .card,#app .stat,#app .calcard,#app .hero:not(.stat)');
+var els=document.querySelectorAll('.dock');
 for(var i=0;i<els.length&&boxes.length<64;i++){var r=els[i].getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight&&r.right>0)boxes.push(r.left+r.width/2,r.top+r.height/2,r.width/2,r.height/2)}
 var t=document.documentElement.getAttribute('data-theme'),dk=(t==='dark'||(!t||t==='auto')&&matchMedia('(prefers-color-scheme: dark)').matches)?1:0;
 var sig=w+','+h+','+dk+','+boxes.map(Math.round).join();if(sig===last)return;last=sig;
@@ -2389,7 +2389,10 @@ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
 var data=new Float32Array(64);data.set(boxes);
 gl.uniform2f(u('res'),w,h);gl.uniform1f(u('dpr'),dpr);gl.uniform1f(u('dark'),dk);gl.uniform4fv(u('box[0]'),data);gl.uniform1i(u('n'),boxes.length/4);
 gl.drawArrays(gl.TRIANGLES,0,3)}
-frame();
 })();
+</script>
+<script>
+(function(){var P={"circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" />  <path d=\"m9 11 3 3L22 4\" />", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" />  <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />", "list-checks": "<path d=\"m3 17 2 2 4-4\" />  <path d=\"m3 7 2 2 4-4\" />  <path d=\"M13 6h8\" />  <path d=\"M13 12h8\" />  <path d=\"M13 18h8\" />", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" />  <path d=\"M18 17V9\" />  <path d=\"M13 17V5\" />  <path d=\"M8 17v-3\" />", "calendar-days": "<path d=\"M8 2v4\" />  <path d=\"M16 2v4\" />  <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" />  <path d=\"M3 10h18\" />  <path d=\"M8 14h.01\" />  <path d=\"M12 14h.01\" />  <path d=\"M16 14h.01\" />  <path d=\"M8 18h.01\" />  <path d=\"M12 18h.01\" />  <path d=\"M16 18h.01\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" />  <path d=\"M20 21a8 8 0 0 0-16 0\" />"},N={Today:'circle-check-big',Plan:'flag',Habits:'list-checks',Insights:'chart-column',Calendar:'calendar-days',Profile:'user-round'};
+document.querySelectorAll('.dock .dtrack button').forEach(function(b){var s=b.querySelector('svg'),n=N[b.textContent.trim()];if(s&&n){s.setAttribute('viewBox','0 0 24 24');s.innerHTML=P[n]}})})();
 </script>
 </body></html>
