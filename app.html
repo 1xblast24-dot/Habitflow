@@ -2333,4 +2333,60 @@ html body .chk.COMPLETED{background:#34c759;border-color:#34c759}
 @media (min-width:900px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#000;--surf:#1c1c1e;--side:#1c1c1e;--text:#fff;--mute:#98989f;--rest:#2c2c2e;--line:#38383a;--acc:#0a84ff}}
 @media (min-width:900px){:root:root[data-theme="dark"]{--bg:#000;--surf:#1c1c1e;--side:#1c1c1e;--text:#fff;--mute:#98989f;--rest:#2c2c2e;--line:#38383a;--acc:#0a84ff}}
 </style>
+<style id="gp-css">
+#gp{display:none}
+@media (min-width:900px){
+html.glass-on #gp{display:block;position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+html.glass-on body{background:transparent!important}
+html.glass-on body::before{display:none}
+html.glass-on body #scr{background:transparent!important}
+html.glass-on body .dock{left:12px;top:12px;bottom:12px;border:0;border-radius:22px;background:transparent!important;box-shadow:0 18px 50px -18px rgba(0,0,0,.35)}
+html.glass-on body .card,html.glass-on body .stat,html.glass-on body .calcard,html.glass-on body .hero:not(.stat){background:transparent!important;border-radius:22px;box-shadow:0 14px 34px -18px rgba(0,0,0,.3)}
+html body .btn,html body .pill,html body .mx-search,html body .mx-hl,html body .dock .dtrack button{border-radius:14px!important}
+html body .sheet>div{border-radius:26px}
+}
+</style>
+<script>
+(function(){
+var cv=document.createElement('canvas');cv.id='gp';cv.setAttribute('aria-hidden','true');
+var gl=cv.getContext('webgl');if(!gl)return;
+var vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+var fs=['precision highp float;uniform vec2 res;uniform float dpr,dark;uniform vec4 box[16];uniform int n;',
+'vec3 blob(vec3 c,vec2 p,vec2 o,float r,vec3 k){return mix(c,k,1.-smoothstep(r-1.5,r+1.5,length(p-o*res/dpr)));}',
+'vec3 bg(vec2 p){float m=min(res.x,res.y)/dpr;vec3 c=mix(vec3(.93,.94,.97),vec3(.04,.04,.07),dark);',
+'c=blob(c,p,vec2(.13,.12),m*.24,vec3(0.,.48,1.));c=blob(c,p,vec2(.86,.2),m*.2,vec3(1.,.58,0.));',
+'c=blob(c,p,vec2(.72,.9),m*.3,vec3(.69,.32,.87));c=blob(c,p,vec2(.06,.88),m*.19,vec3(.2,.78,.35));',
+'c=blob(c,p,vec2(.47,.42),m*.13,vec3(1.,.23,.42));return c;}',
+'float sdf(vec2 p,vec2 h){vec2 d=abs(p)-h+22.;return length(max(d,0.))+min(max(d.x,d.y),0.)-22.;}',
+'vec3 glass(vec2 p,vec4 b,vec3 col){vec2 h=b.zw,l=p-b.xy;float d=sdf(l,h);if(d>=1.)return col;',
+'vec2 nr=normalize(vec2(sdf(l+vec2(1,0),h)-sdf(l-vec2(1,0),h),sdf(l+vec2(0,1),h)-sdf(l-vec2(0,1),h))+1e-5);',
+'float e=clamp(1.+d/24.,0.,1.);vec2 off=-nr*(1.-sqrt(1.-e*e*.98))*34.;vec2 q=b.xy+l*.97;',
+'vec3 g=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785;vec2 s=vec2(cos(a),sin(a))*(mod(float(i),2.)<1.?14.:28.)*(1.-e*.8);',
+'g+=vec3(bg(q+off*1.18+s).r,bg(q+off+s).g,bg(q+off*.82+s).b);}g/=8.;',
+'g=mix(g,mix(vec3(1.),vec3(.1,.1,.12),dark),.66*(1.-e*.7));',
+'float lit=abs(dot(nr,normalize(vec2(-.5,-.85))));g+=pow(e,16.)*(.08+.6*pow(lit,4.));',
+'return mix(col,g,clamp(.5-d,0.,1.));}',
+'void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/dpr;vec3 c=bg(p);',
+'for(int i=0;i<16;i++){if(i<n)c=glass(p,box[i],c);}gl_FragColor=vec4(c,1.);}'].join('\n');
+function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+var u=function(k){return gl.getUniformLocation(pr,k)},last='';
+document.body.appendChild(cv);document.documentElement.classList.add('glass-on');
+cv.addEventListener('webglcontextlost',function(){document.documentElement.classList.remove('glass-on')});
+function frame(){requestAnimationFrame(frame);if(innerWidth<900)return;
+var dpr=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr),boxes=[];
+var els=document.querySelectorAll('.dock,#app .card,#app .stat,#app .calcard,#app .hero:not(.stat)');
+for(var i=0;i<els.length&&boxes.length<64;i++){var r=els[i].getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight&&r.right>0)boxes.push(r.left+r.width/2,r.top+r.height/2,r.width/2,r.height/2)}
+var t=document.documentElement.getAttribute('data-theme'),dk=(t==='dark'||(!t||t==='auto')&&matchMedia('(prefers-color-scheme: dark)').matches)?1:0;
+var sig=w+','+h+','+dk+','+boxes.map(Math.round).join();if(sig===last)return;last=sig;
+if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+var data=new Float32Array(64);data.set(boxes);
+gl.uniform2f(u('res'),w,h);gl.uniform1f(u('dpr'),dpr);gl.uniform1f(u('dark'),dk);gl.uniform4fv(u('box[0]'),data);gl.uniform1i(u('n'),boxes.length/4);
+gl.drawArrays(gl.TRIANGLES,0,3)}
+frame();
+})();
+</script>
 </body></html>
