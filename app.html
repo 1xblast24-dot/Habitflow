@@ -2271,4 +2271,32 @@ try{if(localStorage.getItem('habitflow.sidebar')==='0'&&innerWidth>=900)toggle()
 setTimeout(move,300);
 })();
 </script>
+<style id="mx-clean">
+@media (min-width:900px){
+:root:root{--bg:#eef0f3;--surf:#fff;--side:rgba(250,250,252,.82);--line:rgba(0,0,0,.06);--e1:0 0 0 .5px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.06),0 6px 16px -6px rgba(0,0,0,.10);--e2:0 0 0 .5px rgba(0,0,0,.08),0 4px 8px rgba(0,0,0,.06),0 18px 40px -12px rgba(0,0,0,.20);--ease:cubic-bezier(.32,.72,0,1)}
+html body{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,var(--surf)),var(--bg) 320px)!important}
+html body .dock{box-shadow:var(--e2),inset 0 1px 0 rgba(255,255,255,.25);border-color:transparent}
+html body .card,html body .stat,html body .calcard,html body .hero:not(.stat){border:0;box-shadow:var(--e1);transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+html body .hero:not(.stat){background:var(--surf);color:var(--text);box-shadow:var(--e2)}
+html body .hero:not(.stat) .mute{color:var(--mute)}
+html body .hero:not(.stat) .chip{background:var(--rest);color:var(--text)}
+html body .hero .ring circle:first-of-type{stroke:var(--rest)}
+html body .hero .ring circle:last-of-type{stroke:var(--acc)}
+html body .stat.hero{background:var(--surf)!important;color:var(--acc)}
+html body .stat.hero .mute{color:var(--mute)}
+html body .stat:hover{transform:translateY(-2px);box-shadow:var(--e2)}
+html body .item{transition:opacity .2s}
+html body .item:hover .ic{transform:scale(1.08)}
+html body .ic,html body .btn,html body .chk,html body .pill{transition:transform .22s var(--ease),background-color .2s}
+html body .btn:active,html body .chk:active,html body .pill:active{transform:scale(.95)}
+html body #app>section.enter{animation:mxin .38s var(--ease) both!important}
+html body .sheet>div{animation:mxpop .3s var(--ease) both!important;box-shadow:var(--e2)}
+html body .mx-hl,html body .dock{transition-timing-function:var(--ease)}
+}
+@media (min-width:900px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#161618;--surf:#262629;--side:rgba(40,40,44,.82);--e1:inset 0 0 0 .5px rgba(255,255,255,.09),0 8px 20px -8px rgba(0,0,0,.55);--e2:inset 0 0 0 .5px rgba(255,255,255,.12),0 20px 44px -14px rgba(0,0,0,.7)}}
+@media (min-width:900px){:root:root[data-theme="dark"]{--bg:#161618;--surf:#262629;--side:rgba(40,40,44,.82);--e1:inset 0 0 0 .5px rgba(255,255,255,.09),0 8px 20px -8px rgba(0,0,0,.55);--e2:inset 0 0 0 .5px rgba(255,255,255,.12),0 20px 44px -14px rgba(0,0,0,.7)}}
+@keyframes mxin{from{opacity:0;transform:translateY(8px)}}
+@keyframes mxpop{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){html body #app>section.enter,html body .sheet>div{animation:none!important}html body .stat:hover,html body .item:hover .ic{transform:none}}
+</style>
 </body></html>
