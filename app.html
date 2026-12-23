@@ -2387,4 +2387,42 @@ html:root body .card,html:root body .stat,html:root body .calcard,html:root body
 html body:not(.mx-col) .dock,html body:not(.mx-col) .dock.hide,html body:not(.mx-col) .dock.scrolling{transform:none!important;opacity:1!important;visibility:visible!important;bottom:12px!important;top:12px!important}
 }
 </style>
+<style id="now">
+.now{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
+.now h3{margin:4px 0 2px;font-size:24px;letter-spacing:-.02em}
+.now .row,.fx .row{flex-wrap:wrap;gap:10px;margin-top:14px}
+.fx{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45)}
+.fx>div{width:100%;max-width:420px;background:var(--bg);color:var(--text);border-radius:26px;padding:28px;text-align:center}
+.fx .time{font-size:72px;font-weight:200;font-variant-numeric:tabular-nums;margin:10px 0}
+.fx .row{justify-content:center}
+</style>
+<script>
+(function(){
+var app=document.getElementById('app'),box=null,tick=null;
+function next(){var t=todayK();return D.habits.filter(function(h){return h.status==='active'&&Engine.state(h,t,t,D.logs)==='PENDING'}).sort(function(a,b){return(a.reminder||'99').localeCompare(b.reminder||'99')})[0]}
+function card(){
+ var s=app.querySelector('section');if(V.tab!=='today'||!s||s.querySelector('.now')||!D.habits.length)return;
+ var h=next(),c=document.createElement('div');c.className='now';
+ c.innerHTML=h?'<div class="mute">Do this now</div><h3>'+esc(h.name)+'</h3><div class="mute">Bad day? Tiny version: '+esc(h.tiny||'just 2 minutes')+'</div><div class="row"><button class="btn" data-fx="full">Start</button><button class="btn g" data-fx="tiny">Do the tiny version</button></div>':'<h3>Nothing left to do now</h3><div class="mute">You have handled everything waiting today.</div>';
+ if(h)c.onclick=function(e){var b=e.target.closest('[data-fx]');if(b){e.stopPropagation();open(h,b.dataset.fx==='tiny')}};
+ var hero=s.querySelector('.hero');s.insertBefore(c,hero||s.firstChild)}
+function close(){clearInterval(tick);if(box)box.remove();box=null}
+function open(h,tiny){
+ close();box=document.createElement('div');box.className='fx';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ var mins=tiny?2:25;
+ box.innerHTML='<div><div class="mute">'+(tiny?'Tiny version':'Focus')+'</div><h2>'+esc(h.name)+'</h2>'+(tiny?'<input class="tt" maxlength="60" aria-label="Your two-minute version" placeholder="Your 2-minute version, e.g. read 1 page">':'<div class="row">'+[10,25,45].map(function(m){return'<button class="btn g" data-m="'+m+'">'+m+' min</button>'}).join('')+'</div>')+'<div class="time" aria-live="off"></div><div class="row"><button class="btn" data-a="go">Start timer</button><button class="btn g" data-a="done">Mark done</button><button class="btn g" data-a="x">Close</button></div></div>';
+ document.body.appendChild(box);
+ var time=box.querySelector('.time'),tt=box.querySelector('.tt'),go=box.querySelector('[data-a="go"]');
+ function show(sec){time.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+ show(mins*60);if(tt){tt.value=h.tiny||'';tt.oninput=function(){h.tiny=tt.value.trim();Store.save(D)}}
+ box.onclick=function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){clearInterval(tick);mins=+b.dataset.m;show(mins*60);go.textContent='Start timer'}
+  else if(b.dataset.a==='go'){clearInterval(tick);var end=Date.now()+mins*6e4;go.textContent='Restart';tick=setInterval(function(){var left=Math.max(0,Math.ceil((end-Date.now())/1000));show(left);if(!left){clearInterval(tick);time.textContent='Time’s up';if(navigator.vibrate)navigator.vibrate(300)}},250)}
+  else if(b.dataset.a==='done'){var v=h.type==='yesno'?(tiny?0.5:1):(tiny?Math.min(step(h),h.target):h.target);close();setLog(h.id,todayK(),{v:v,skip:false});if(window.toast)toast(tiny?'Tiny version logged. Your streak is safe.':'Done. Nice work.')}
+  else close()};
+ go.focus()}
+addEventListener('keydown',function(e){if(!box)return;if(e.key==='Escape')close();if(e.target.tagName!=='INPUT')e.stopImmediatePropagation()},true);
+new MutationObserver(card).observe(app,{childList:true});card();
+})();
+</script>
 </body></html>
