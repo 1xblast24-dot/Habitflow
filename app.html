@@ -2299,4 +2299,38 @@ html body .mx-hl,html body .dock{transition-timing-function:var(--ease)}
 @keyframes mxpop{from{opacity:0;transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){html body #app>section.enter,html body .sheet>div{animation:none!important}html body .stat:hover,html body .item:hover .ic{transform:none}}
 </style>
+<style id="ios">
+@media (min-width:900px){
+:root:root{--bg:#f2f2f7;--surf:#fff;--side:#fff;--text:#1c1c1e;--mute:#6c6c70;--rest:#ececf1;--line:#e5e5ea;--acc:#007aff;--acc2:#007aff;--accs:#007aff}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body{background:var(--bg)!important}
+html body .dock{background:var(--side)!important;border:0;border-right:1px solid var(--line);left:0;top:0;bottom:0;width:256px;border-radius:0;box-shadow:none;padding:100px 12px 12px}
+html body .dock::after{display:none}
+html body .dock::before{display:block;content:"HabitFlow";position:absolute;top:18px;left:20px;font-size:22px;font-weight:700;color:var(--text)}
+html body #scr{padding-left:256px}
+html body.mx-col .dock{transform:translateX(-256px)}
+html body.mx-col #scr{padding-left:0}
+.mx-tg{left:214px;top:17px}
+.mx-search{left:12px;right:12px;top:54px}
+html body .dock input.mx-search{padding-left:32px;border:0;border-radius:10px;min-height:34px;background:var(--rest) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 10px center no-repeat}
+html body .dock .dtrack button{min-height:44px;border-radius:10px;font-size:15px;gap:12px;padding:0 8px}
+html body .dock button[aria-current="page"]{color:var(--text)}
+.mx-hl{background:var(--rest)}
+html body .dock .dtrack button svg{width:28px;height:28px;padding:5px;border-radius:7px;color:#fff!important;stroke-width:2.1;background:#007aff;flex:none}
+html body .dock .dtrack button:nth-of-type(2) svg{background:#ff9500}
+html body .dock .dtrack button:nth-of-type(3) svg{background:#34c759}
+html body .dock .dtrack button:nth-of-type(4) svg{background:#af52de}
+html body .dock .dtrack button:nth-of-type(5) svg{background:#ff3b30}
+html body .dock .dtrack button:nth-of-type(6) svg{background:#8e8e93}
+html body h1{font-size:34px;letter-spacing:-.022em}
+html body .card,html body .stat,html body .calcard,html body .hero:not(.stat){box-shadow:none;border:0;border-radius:14px}
+html body .stat:hover{transform:none;box-shadow:none}
+html body .stat.hero{color:#007aff}
+html body .stat{color:#34c759}html body .stat .mute{color:var(--mute)}
+html body .hero .ring circle:last-of-type{stroke:#34c759}
+html body .chk.COMPLETED{background:#34c759;border-color:#34c759}
+}
+@media (min-width:900px) and (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#000;--surf:#1c1c1e;--side:#1c1c1e;--text:#fff;--mute:#98989f;--rest:#2c2c2e;--line:#38383a;--acc:#0a84ff}}
+@media (min-width:900px){:root:root[data-theme="dark"]{--bg:#000;--surf:#1c1c1e;--side:#1c1c1e;--text:#fff;--mute:#98989f;--rest:#2c2c2e;--line:#38383a;--acc:#0a84ff}}
+</style>
 </body></html>
