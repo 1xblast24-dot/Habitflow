@@ -310,5 +310,24 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var tk=0;addEventLis
   const p=v.play();if(p&&p.catch)p.catch(()=>{});
 }());
 </script>
+<style id="cine">
+body{overflow-x:clip}
+.hfh-cta{background:#fff!important;color:#0c0c0c!important;box-shadow:0 10px 30px -10px rgba(255,255,255,.45)!important;outline:0!important;transition:translate .25s,box-shadow .25s}
+.hfh-cta:hover{translate:0 -2px}
+.hfh-nav a:last-child{border:1px solid rgba(215,226,234,.3);border-radius:99px;padding:6px 16px;margin-top:-7px}
+.hfh::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 45% at 50% 55%,rgba(0,122,255,.22),transparent 70%)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+if(!window.gsap||!window.ScrollTrigger||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+gsap.registerPlugin(ScrollTrigger);
+var st={trigger:'.hfh',start:'top top',end:'bottom top',scrub:.6},ph=document.querySelector('.hfh-ph'),o={p:0};
+gsap.to('.hfh h1',{yPercent:45,scale:.92,opacity:.15,ease:'none',scrollTrigger:st});
+if(ph)gsap.to(o,{p:1,ease:'none',scrollTrigger:st,onUpdate:function(){ph.style.scale=1+o.p*.14;ph.style.translate='0 '+(-60*o.p)+'px'}});
+gsap.from('.hfm',{opacity:.2,y:80,ease:'none',scrollTrigger:{trigger:'.hfm',start:'top bottom',end:'top 55%',scrub:.6}});
+})();
+</script>
 </body>
   </html>
