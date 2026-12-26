@@ -4,7 +4,7 @@
      from other hosts always go straight to the network, so sign-in and cloud
      sync are never served from a stale cache.
    Bump VERSION whenever you deploy changes you want users to receive. */
-const VERSION = 'hf-v8';
+const VERSION = 'hf-v9';
 const SHELL = [
   '/', '/login', '/app', 'pwa.js',
   'manifest.webmanifest',

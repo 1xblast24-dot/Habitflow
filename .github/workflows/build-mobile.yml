@@ -60,7 +60,7 @@ jobs:
             convert "$SRC" -resize ${s}x${s} "$RES/mipmap-$d/ic_launcher_round.png"
             convert "$SRC" -resize ${inner}x${inner} -background none -gravity center -extent ${f}x${f} "$RES/mipmap-$d/ic_launcher_foreground.png"
           done
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#388FCA</color>\n</resources>\n' > "$RES/values/ic_launcher_background.xml"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#100E10</color>\n</resources>\n' > "$RES/values/ic_launcher_background.xml"
 
       - name: Notification icon and permissions
         working-directory: mobile
